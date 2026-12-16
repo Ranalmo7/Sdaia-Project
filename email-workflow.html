@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Workflow إيميلات التقديم</title>
+<meta name="claude:search" content="Workflow تفاعلي من أربع خطوات لتجهيز إيميلات التقديم على الوظائف، من البحث عن الفرصة حتى الإرسال. يضغط المستخدم على الخطوة ليرى المسؤول عنها وما يُفحص بعدها.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f8;--card:#fff;--ink:#13293d;--mute:#566a7c;--line:#cbd6de;--app:#0b7a75;--me:#a4550f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1b26;--card:#172737;--ink:#e8f0f6;--mute:#9db1c2;--line:#2e455a;--app:#4cc3bb;--me:#efa35b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1b26;--card:#172737;--ink:#e8f0f6;--mute:#9db1c2;--line:#2e455a;--app:#4cc3bb;--me:#efa35b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif}
+main{max-width:720px;margin:auto;padding:28px 18px}
+h1{font-size:1.6rem;margin:0}
+p{margin:4px 0}.mute{color:var(--mute)}
+ol{list-style:none;padding:0;margin:24px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+button{font:inherit;cursor:pointer;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+ol button{width:100%;height:100%;padding:10px 6px;border-top:6px solid var(--c)}
+ol button[aria-current="step"]{border-color:var(--c);font-weight:600}
+ol small{display:block;color:var(--c)}
+section{background:var(--card);border-radius:12px;padding:20px;min-height:230px}
+h2{font-size:1.25rem;margin:0 0 8px}
+label{display:flex;gap:10px;align-items:center;padding:4px 0}
+input{width:18px;height:18px;accent-color:var(--app)}
+nav{display:flex;gap:8px;margin-top:14px}
+nav button{padding:8px 22px}button:disabled{opacity:.4;cursor:default}
+@media(max-width:520px){ol{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>Workflow إيميلات التقديم</h1>
+<p class="mute">المستهدف: 9 مسودات يوميًا الساعة 9:30 صباحًا، 3 لكل مسمى.</p>
+<ol id="steps"></ol>
+<section aria-live="polite">
+<h2 id="t"></h2>
+<p id="who"></p>
+<p id="d"></p>
+<div id="checks"></div>
+</section>
+<nav><button id="prev">السابق</button><button id="next">التالي</button></nav>
+</main>
+<script>
+const S=[
+{n:"البحث عن الفرص",w:"أنا",d:"أبحث عن الفرصة وأحدد الجهة والمسمى.",c:["الفرصة تطابق المتطلبات","المسمى من المسميات المستهدفة"]},
+{n:"كتابة المسودة",w:"التطبيق",d:"يكتب الإيميل من بيانات السيرة الذاتية ويحفظه مسودة في Gmail دون إرسال.",c:["لا يتجاوز 180–200 كلمة","لا معلومات من خارج السيرة","المعدل «مرتفع» دون رقم","موجه للموارد البشرية واستقطاب المواهب"]},
+{n:"المراجعة والتحقق",w:"أنا",d:"أراجع المسودة قبل اعتمادها.",c:["اللغة والإملاء سليمة","المسمى والمحتوى صحيحان"]},
+{n:"الإكمال والإرسال",w:"أنا",d:"أضيف المعلومات الشخصية والجهة ثم أرسل.",c:["رقم التواصل والإيميل","السيرة الذاتية مرفقة","عنوان المرسل إليه صحيح","تم الإرسال"]}];
+const $=id=>document.getElementById(id),done={};let i=0;
+const color=s=>s.w==="أنا"?"var(--me)":"var(--app)";
+S.forEach((s,k)=>{const li=document.createElement("li");li.innerHTML=`<button style="--c:${color(s)}">${k+1}. ${s.n}<small>${s.w}</small></button>`;li.firstChild.onclick=()=>{i=k;show()};$("steps").append(li)});
+function show(){const s=S[i];
+[...$("steps").querySelectorAll("button")].forEach((b,k)=>k===i?b.setAttribute("aria-current","step"):b.removeAttribute("aria-current"));
+$("t").textContent=s.n;$("who").textContent="المسؤول: "+s.w;$("who").style.color=color(s);$("d").textContent=s.d;
+$("checks").innerHTML="";s.c.forEach((c,k)=>{const l=document.createElement("label"),x=document.createElement("input"),key=i+"-"+k;x.type="checkbox";x.checked=!!done[key];x.onchange=()=>done[key]=x.checked;l.append(x,c);$("checks").append(l)});
+$("prev").disabled=i===0;$("next").disabled=i===S.length-1}
+$("prev").onclick=()=>{i--;show()};$("next").onclick=()=>{i++;show()};show();
+</script>
+</body>
+</html>
